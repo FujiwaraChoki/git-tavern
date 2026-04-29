@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gittavern
+      POSTGRES_PASSWORD: gittavern
+      POSTGRES_DB: gittavern
+    ports:
+      - "55432:5432"
+    volumes:
+      - gittavern-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gittavern -d gittavern"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  gittavern-postgres:

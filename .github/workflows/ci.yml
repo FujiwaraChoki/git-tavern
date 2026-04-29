@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: gittavern
+          POSTGRES_PASSWORD: gittavern
+          POSTGRES_DB: gittavern
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U gittavern -d gittavern"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test
+        env:
+          TEST_DATABASE_URL: postgres://gittavern:gittavern@127.0.0.1:55432/gittavern?sslmode=disable
+        run: go test ./...
+      - name: Build
+        run: make build
